@@ -1,7 +1,11 @@
+document.documentElement.classList.add('js');
+
 const year = document.querySelector('#year');
 if (year) year.textContent = new Date().getFullYear();
 
 const revealItems = document.querySelectorAll('.reveal');
+const showAll = () => revealItems.forEach((item) => item.classList.add('visible'));
+
 if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const revealObserver = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
@@ -10,10 +14,12 @@ if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-mot
         revealObserver.unobserve(entry.target);
       }
     });
-  }, { threshold: 0.08 });
+  }, { threshold: 0.05, rootMargin: '0px 0px -4% 0px' });
   revealItems.forEach((item) => revealObserver.observe(item));
+  // Safety net: never leave content hidden if observation fails.
+  window.setTimeout(showAll, 2500);
 } else {
-  revealItems.forEach((item) => item.classList.add('visible'));
+  showAll();
 }
 
 const navLinks = [...document.querySelectorAll('.side nav a')];
