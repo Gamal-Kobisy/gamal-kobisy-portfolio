@@ -83,18 +83,19 @@
       </div>
     </div>
 
-    <figure class="code-window" aria-label="Example NestJS code snippet">
-      <figcaption><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="tab">server.ts</span><span aria-hidden="true">×</span></figcaption>
-<pre><code><span class="ln">1</span> <span class="kw">import</span> { NestFactory } <span class="kw">from</span> <span class="str">'@nestjs/core'</span>;
-<span class="ln">2</span> <span class="kw">import</span> { AppModule } <span class="kw">from</span> <span class="str">'./app.module'</span>;
-<span class="ln">3</span>
-<span class="ln">4</span> <span class="kw">async function</span> <span class="fn">bootstrap</span>() {
-<span class="ln">5</span>   <span class="kw">const</span> app = <span class="kw">await</span> NestFactory.<span class="fn">create</span>(AppModule);
-<span class="ln">6</span>   app.<span class="fn">setGlobalPrefix</span>(<span class="str">'api/v1'</span>);
-<span class="ln">7</span>   <span class="kw">await</span> app.<span class="fn">listen</span>(<span class="num">3000</span>);
-<span class="ln">8</span> }
-<span class="ln">9</span> <span class="fn">bootstrap</span>();
-<span class="ln">10</span> <span class="com">// Prisma · PostgreSQL · JWT · Jest</span></code></pre>
+    <figure class="code-window" aria-label="Example NestJS controller and Prisma transaction snippet">
+      <figcaption><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="tab">calls.controller.ts</span><span aria-hidden="true">×</span></figcaption>
+<pre><code><span class="ln">1</span> <span class="fn">@UseGuards</span>(JwtAuthGuard)
+<span class="ln">2</span> <span class="fn">@Post</span>(<span class="str">'calls'</span>)
+<span class="ln">3</span> <span class="kw">async</span> <span class="fn">createCall</span>(<span class="fn">@Body</span>() dto: CreateCallDto) {
+<span class="ln">4</span>   <span class="kw">return</span> <span class="kw">this</span>.prisma.<span class="fn">$transaction</span>(<span class="kw">async</span> (tx) =&gt; {
+<span class="ln">5</span>     <span class="kw">const</span> call = <span class="kw">await</span> tx.call.<span class="fn">create</span>({ data: dto });
+<span class="ln">6</span>     <span class="kw">await</span> tx.auditLog.<span class="fn">create</span>({
+<span class="ln">7</span>       data: { action: <span class="str">'CALL_CREATED'</span>, callId: call.id },
+<span class="ln">8</span>     });
+<span class="ln">9</span>     <span class="kw">return</span> call;
+<span class="ln">10</span>   });
+<span class="ln">11</span> }</code></pre>
     </figure>
 
     <ul class="proof-strip" aria-label="Proof points">
@@ -127,12 +128,15 @@
   <article class="case">
     <div class="thumb thumb-code" aria-hidden="true">
       <div class="thumb-bar"><i></i><i></i><i></i><span>recognize.py</span></div>
-<pre><code><span class="kw">import</span> cv2
-<span class="kw">from</span> deepface <span class="kw">import</span> DeepFace
+<pre><code>frame = cv2.<span class="fn">cvtColor</span>(image, cv2.COLOR_BGR2RGB)
+faces = detector.<span class="fn">detect_faces</span>(frame)
 
-face = cv2.<span class="fn">imread</span>(<span class="str">"face.jpg"</span>)
-result = DeepFace.<span class="fn">verify</span>(face, db)
-<span class="com"># Python · OpenCV · React UI</span></code></pre>
+<span class="kw">for</span> face <span class="kw">in</span> faces:
+    match = DeepFace.<span class="fn">find</span>(
+        face[<span class="str">"crop"</span>], db_path=<span class="str">"faces"</span>,
+        enforce_detection=<span class="kw">False</span>,
+    )
+    label = match[<span class="num">0</span>].iloc[<span class="num">0</span>][<span class="str">"identity"</span>]</code></pre>
     </div>
     <div class="case-body">
       <div class="case-top"><span class="badge">MACHINE LEARNING</span><a href="https://github.com/Gamal-Kobisy" target="_blank" rel="noopener noreferrer" aria-label="Facial Recognition System on GitHub">↗</a></div>
@@ -151,7 +155,10 @@ result = DeepFace.<span class="fn">verify</span>(face, db)
       <div class="case-top"><span class="badge">DESKTOP APP</span><a href="https://github.com/Gamal-Kobisy" target="_blank" rel="noopener noreferrer" aria-label="Matrix Calculator on GitHub">↗</a></div>
       <h3>Matrix Calculator</h3>
       <p class="case-summary">C++/Qt desktop application for matrix operations with a focused numerical interface.</p>
-      <pre class="mini-code"><code>Matrix c = a * b; <span class="com">// C++ / Qt</span></code></pre>
+      <pre class="mini-code"><code><span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">0</span>; i &lt; rows; ++i)
+  <span class="kw">for</span> (<span class="kw">int</span> k = <span class="num">0</span>; k &lt; inner; ++k)
+    <span class="kw">for</span> (<span class="kw">int</span> j = <span class="num">0</span>; j &lt; cols; ++j)
+      c[i][j] += a[i][k] * b[k][j];</code></pre>
       <ul class="tags"><li>C++</li><li>Qt</li></ul>
     </div>
   </article>
@@ -164,7 +171,11 @@ result = DeepFace.<span class="fn">verify</span>(face, db)
       <div class="case-top"><span class="badge">SIMULATION</span><a href="https://github.com/Gamal-Kobisy" target="_blank" rel="noopener noreferrer" aria-label="Vole Machine Simulator on GitHub">↗</a></div>
       <h3>Vole Machine Simulator</h3>
       <p class="case-summary">Interactive C++/Qt simulator modelling machine instructions and execution.</p>
-      <pre class="mini-code"><code><span class="kw">while</span> (!halted) cpu.<span class="fn">step</span>();</code></pre>
+      <pre class="mini-code"><code><span class="kw">switch</span> (opcode) {
+  <span class="kw">case</span> LOAD:  reg[r] = memory[addr]; <span class="kw">break</span>;
+  <span class="kw">case</span> ADD:   reg[r] += reg[s];     <span class="kw">break</span>;
+  <span class="kw">case</span> HALT:  halted = <span class="kw">true</span>;       <span class="kw">break</span>;
+}</code></pre>
       <ul class="tags"><li>C++</li><li>Qt</li><li>Simulation</li></ul>
     </div>
   </article>
@@ -238,14 +249,13 @@ result = DeepFace.<span class="fn">verify</span>(face, db)
     <a class="contact-card" href="https://github.com/Gamal-Kobisy" target="_blank" rel="noopener noreferrer"><span class="contact-label">GitHub</span><strong dir="ltr">Gamal-Kobisy</strong><span class="contact-action">افتح ↗</span></a>
     <a class="contact-card" href="https://www.linkedin.com/in/gamal-kobisy-a839662a5" target="_blank" rel="noopener noreferrer"><span class="contact-label">LinkedIn</span><strong dir="ltr">Gamal Kobisy</strong><span class="contact-action">افتح ↗</span></a>
     <a class="contact-card" href="https://codeforces.com/profile/PG_Gamal_Kobisy" target="_blank" rel="noopener noreferrer"><span class="contact-label">Codeforces</span><strong dir="ltr">PG_Gamal_Kobisy</strong><span class="contact-action">افتح ↗</span></a>
-    <a class="contact-card" href="https://www.upwork.com/freelancers/~014cde3f33d3775a66" target="_blank" rel="noopener noreferrer"><span class="contact-label">Upwork</span><strong>فريلانس</strong><span class="contact-action">افتح ↗</span></a>
-    <a class="contact-card" href="https://khamsat.com/user/Gamal_Megahed" target="_blank" rel="noopener noreferrer"><span class="contact-label">Khamsat · خمسات</span><strong dir="ltr">Gamal_Megahed</strong><span class="contact-action">افتح ↗</span></a>
-    <a class="contact-card" href="https://www.fiverr.com/gamal_kobisy" target="_blank" rel="noopener noreferrer"><span class="contact-label">Fiverr</span><strong dir="ltr">gamal_kobisy</strong><span class="contact-action">افتح ↗</span></a>
   </div>
-  <h3 class="contact-subtitle">منصات فريلانس تانية</h3>
-  <ul class="platform-chips" aria-label="منصات فريلانس إضافية">
-    <li>Mostaql · مستقل</li><li>Nafezly · نفذلي</li><li>Kafiil · كفيل</li><li>PeoplePerHour</li><li>Shoghlonline</li><li>Baaeed · بعيد</li><li>Preply</li><li>AmazingTalker</li><li>Codementor</li>
-  </ul>
+  <h3 class="contact-subtitle">منصات الفريلانس</h3>
+  <div class="contact-grid contact-grid-platforms" aria-label="روابط منصات الفريلانس">
+    <a class="contact-card" href="https://khamsat.com/user/Gamal_Megahed" target="_blank" rel="noopener noreferrer"><span class="contact-label">خمسات · Khamsat</span><strong dir="ltr">Gamal_Megahed</strong><span class="contact-action">افتح ↗</span></a>
+    <a class="contact-card" href="https://mostaql.com/" target="_blank" rel="noopener noreferrer"><span class="contact-label">مستقل · Mostaql</span><strong>مستقل</strong><span class="contact-action">افتح ↗</span></a>
+    <a class="contact-card" href="https://www.upwork.com/freelancers/~014cde3f33d3775a66" target="_blank" rel="noopener noreferrer"><span class="contact-label">Upwork</span><strong>Upwork</strong><span class="contact-action">افتح ↗</span></a>
+  </div>
 </section>
 
 <footer><p>© <span id="year">2026</span> Gamal Kobisy · Built as a static GitHub Pages site.</p><a href="#work">Back to work ↑</a></footer>
